@@ -1,4 +1,4 @@
-name: cook-nixvim CI
+name: my-nixvim CI
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ on:
       - README.*
   workflow_dispatch:
 concurrency:
-  group: cook-nixvim-${{ github.ref }}
+  group: my-nixvim-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -35,12 +35,7 @@ jobs:
         uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=channel:nixos-unstable
-      - name: Setup Cachix
-        uses: cachix/cachix-action@v15
-        with:
-          name: cook-nixvim
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - name: Build cook-nixvim
-        run: nix build .#packages.${{ matrix.system }}.cook-nixvim -L
-      - name: Push nix paths to Cachix
-        run: cachix push cook-nixvim $(nix path-info .#packages.${{ matrix.system }}.cook-nixvim)
+      - name: Flake check
+        run: nix flake check -L
+      - name: Build my-nixvim
+        run: nix build .#packages.${{ matrix.system }}.my-nixvim -L

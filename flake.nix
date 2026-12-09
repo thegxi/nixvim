@@ -1,13 +1,5 @@
 {
-  description = "CookNixvim — a modular Neovim configuration built with Nix";
-  nixConfig = {
-    extra-substituters = [
-      "https://cook-nixvim.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "cook-nixvim.cachix.org-1:LjCZ3VSYrcwTQxHpd834EIswdkfHoSd/EsKUYLRruF4="
-    ];
-  };
+  description = "my-nixvim — 个人 Neovim 配置（基于 NixVim 与 CookNixvim 改造）";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixvim.url = "github:nix-community/nixvim";
@@ -50,7 +42,7 @@
 
         packages = {
           # Lets you run `nix run .` to start nixvim
-          cook-nixvim = nvim;
+          my-nixvim = nvim;
           default = nvim;
         };
         apps.default = {
@@ -62,6 +54,27 @@
           packages = [
             # nvim
           ];
+        };
+      };
+
+      # 导出模块，方便在自己的 NixOS / home-manager 配置中直接引用：
+      #   modules = [ inputs.my-nixvim.nixosModules.default ];
+      # 或
+      #   home-manager.users.xxx.imports = [ inputs.my-nixvim.homeManagerModules.default ];
+      flake = {
+        nixosModules.default = {
+          imports = [nixvim.nixosModules.default];
+          programs.nixvim = {
+            enable = true;
+            imports = [./config];
+          };
+        };
+        homeManagerModules.default = {
+          imports = [nixvim.homeManagerModules.default];
+          programs.nixvim = {
+            enable = true;
+            imports = [./config];
+          };
         };
       };
     };

@@ -1,17 +1,18 @@
-# CookNixvim
+# my-nixvim
 
-CookNixvim 是一个遵循“配置即基础设施”理念的 Nixvim 模块化方案。它不仅仅是一份 Neovim 配置，更是一个完整的、可重现的开发环境。
+my-nixvim 是个人 Neovim 配置，基于 [CookNixvim](https://github.com/Youthdreamer/CookNixvim)（一个遵循“配置即基础设施”理念的 Nixvim 模块化方案）Fork 改造而来。
 
-通过利用 Nix Flakes 的强大威力，CookNixvim 将复杂的 LSP 依赖、工具链以及插件管理封装为声明式的代码。无论你在哪台机器上，只需一行指令，即可瞬间“烹饪”出一致、稳定且功能完备的现代化编辑器体验。
+通过利用 Nix Flakes 的强大威力，将复杂的 LSP 依赖、工具链以及插件管理封装为声明式的代码。无论你在哪台机器上，只需一行指令，即可瞬间“烹饪”出一致、稳定且功能完备的现代化编辑器体验。
 
 > [!TIP]
 > **零污染**：所有插件与工具依赖均由 Nix 隔离管理，不污染系统全局环境。  
-> **二进制分发**：内置 Cachix 缓存支持，告别漫长的插件编译与构建等待。  
-> **开箱即用**：深度集成常用语言服务器（LSP）与 UI 增强，专注于代码，而非折腾环境。
+> **开箱即用**：深度集成常用语言服务器（LSP）与 UI 增强，专注于代码，而非折腾环境。  
+> **随时更新**：可随时合并上游 CookNixvim 的更新，也可用 `nix flake update` 更新依赖。
 
 ## 目录
 
 - [安装使用说明](#安装使用说明)
+- [更新说明](#更新说明)
 - [项目目录结构](#目录结构)
 - [部分快捷键说明](#部分快捷键说明)
 - [LSP说明](#lsp-说明)
@@ -31,69 +32,77 @@ CookNixvim 是一个遵循“配置即基础设施”理念的 Nixvim 模块化�
 > [!TIP]
 > 请确保你提前安装了 [**`Nerd Font`**](https://www.nerdfonts.com/) 字体，否则**图标**可能会无法显示
 
-> [!WARNING]
-> **⚠️ 自定义安装用户请注意：不要盲目信任第三方缓存**
->
-> 本配置中使用了 Cachix 管理缓存，为方便使用本配置的构建缓存，所以在 [`flake.nix`](./flake.nix) 中配置了缓存地址如下：
->
-> ```nix
-> nixConfig = {
->   extra-substituters = [
->     "https://cook-nixvim.cachix.org"
->   ];
->   extra-trusted-public-keys = [
->     "cook-nixvim.cachix.org-1:LjCZ3VSYrcwTQxHpd834EIswdkfHoSd/EsKUYLRruF4="
->   ];
-> };
-> ```
->
-> !!! 如果你是**自定义安装**，**请务必删掉该段代码或更换为你自己的缓存地址**
-> 如果你使用该配置，则无需修改，保持该配置，无需本地构建会从缓存地址下载构建好的缓存减少安装耗时，大幅提升安装体验。
+> [!NOTE]
+> 上游 CookNixvim 的 Cachix 缓存已移除（个人配置改动后缓存也不会命中），安装时会在本地构建，首次构建需要一些时间。
 
 **独立安装**
 
-> [!TIP]
-> 建议使用**快速体验**体验该配置，在决定使用什么方式安装  
-> 自定义安装的文件修改的**注意事项见下方**
-
 |    安装方式    |          说明          | 命令                                             |
 | :------------: | :--------------------: | :----------------------------------------------- |
-|  **快速体验**  | 临时运行，不安装到系统 | `nix run github:Youthdreamer/CookNixvim`         |
-|  **永久安装**  |   安装到 Nix profile   | `nix profile add github:Youthdreamer/CookNixvim` |
-| **自定义安装** | 需要先 Fork 并修改配置 | `nix profile add github:[用户名]/[仓库名]`       |
+|  **快速体验**  | 临时运行，不安装到系统 | `nix run github:tomi/my-nixvim`                  |
+|  **永久安装**  |   安装到 Nix profile   | `nix profile add github:tomi/my-nixvim`          |
 
 > [!NOTE]
 > 非 Nixos 用户，需要安装 [**`Nix Manager`**](https://nixos.org/download/) 并开启 `flakes` 与 `nix-command` 功能  
 > 功能开启方式推荐在 `~/.config/nix/nix.conf` 中写入 `experimental-features = nix-command flakes` 并重启终端
 
-**使用Flake安装**
+**使用Flake安装（推荐 NixOS 用户）**
 
-> [!TIP]
-> 推荐使用 `Nixos` 的用户可以使用该方式，集成度更高
-
-在 `flake.nix` 非常方便的导入
+在你的 NixOS / home-manager flake 中导入：
 
 ```nix
 {
   inputs = {
-    CookNixvim.url = "github:Youthdreamer/CookNixvim";
-  }
+    my-nixvim.url = "github:tomi/my-nixvim";
+  };
+
+  outputs = { nixpkgs, my-nixvim, ... }: {
+    # NixOS 系统级安装：
+    #   在你的 nixosConfigurations 的 modules 列表中加入下面这行，
+    #   会自动启用 programs.nixvim
+    #     my-nixvim.nixosModules.default
+    #
+    # home-manager 安装：
+    #   在 home-manager 的 imports 中加入下面这行
+    #     my-nixvim.homeManagerModules.default
+  };
 }
 ```
 
-安装到系统中，可以在 `inputs` 中引入，或者为其名
+也可以直接装包：
 
 ```nix
-{ inputs, system, ...}:
+{ inputs, pkgs, ... }:
 {
   # NixOS
-  environment.systemPackages = [ inputs.CookNixvim.packages.${pkgs.system}.default ];
+  environment.systemPackages = [ inputs.my-nixvim.packages.${pkgs.system}.default ];
   # home-manager
-  home.packages = [ inputs.CookNixvim.packages.${pkgs.system}.default ];
+  home.packages = [ inputs.my-nixvim.packages.${pkgs.system}.default ];
 }
 ```
 
 之后就可以输入 **`nvim`** 命令使用编辑器
+
+## 更新说明
+
+**更新依赖**（nixpkgs、nixvim 等）：
+
+```bash
+nix flake update   # 或只更新某一个：nix flake update nixvim
+```
+
+**合并上游 CookNixvim 的更新**（已配置 `upstream` 远程指向原仓库）：
+
+```bash
+git fetch upstream
+git merge upstream/main   # 有冲突时解决冲突后提交
+```
+
+**发布自己的更新**（推送到 GitHub 后，各机器 `nix flake update my-nixvim` 即可拉到）：
+
+```bash
+git push origin main
+```
 
 ## 目录结构
 
@@ -352,11 +361,10 @@ Neovide 专用配置
 
 ## Github Actions 说明
 
-本项目的 `Actions` 是构建项目缓存并推向 [Cachix](https://app.cachix.org/) 方便使用该配置的用户避免本地构建浪费资源，优化体验。
-但是如果你 `Fork` 本项目，那么默认是不开启此 Actions 任务的，你可以手动触发但是请注意将 actions 的配置文件中的内容改成你自己的 cachix 的内容，比如：设定 cachix 的认证令牌等机密变量与修改 `.github/workflows/cook-nixvim.yml` 文件的相关代码。
+本项目的 `Actions`（`.github/workflows/my-nixvim.yml`）在每次 push / PR 时执行 `nix flake check` 并构建 `x86_64-linux` 与 `aarch64-linux` 两种架构的包，用于验证配置没有损坏。已移除上游向 Cachix 推缓存的逻辑；如需自己的二进制缓存，可自行注册 [Cachix](https://www.cachix.org/) 并参考上游写法改回。
 
 > [!TIP]
-> 目前仅构建 `x86_64-linux` 与 `aarch64-linux` 两种架构缓存，另外的 `macos` 架构缓存默认关闭。
+> 目前仅构建 `x86_64-linux` 与 `aarch64-linux` 两种架构，另外的 `macos` 架构默认关闭。
 > `macos` 用户请查看[兼容性说明](#兼容性说明)
 
 ## 兼容性说明
