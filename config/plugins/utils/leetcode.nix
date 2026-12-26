@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: {
+{lib, ...}: {
   plugins.leetcode = {
     enable = true;
     # 通过 :Leet 命令懒加载，不用时不占用启动时间
@@ -16,7 +13,7 @@
       arg = "leetcode.nvim";
       # 刷题语言，可选: python / cpp / java / rust / kotlin / typescript ...
       # 注意: cpp 需要 clang/cmake, java 需要 maven, rust 需要 cargo 等工具链
-      lang = "python";
+      lang = "c";
 
       # 力扣中国区 (leetcode.cn)，带题目翻译
       # 如果使用国际版 leetcode.com (GitHub 登录)，请改为 enabled = false
